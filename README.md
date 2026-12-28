@@ -4,6 +4,14 @@ A midnight dashboard for the [Living City starter](https://github.com/CodeChefVI
 
 ![City overview with illustrated districts, happiness history and event log](docs/dashboard.png)
 
+## Hosted demo
+
+[Open The Living City on GitHub Pages](https://flingo.is-a.dev/living-city/)
+
+The **Demo** label identifies the static preview. Each tab runs its own simulation and refreshing starts a new city. GitHub Pages serves the files from the `gh-pages` branch. To reproduce the static build, run `npm ci` and `npm run build:pages` in `client`. The build reads the simulation functions from the starter without changing the server folder.
+
+Use the regular **Live** build below to evaluate API polling, shared state and connection recovery.
+
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. Clone the repository and open two terminals in its root.

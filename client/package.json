@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "format": "prettier --write src index.html"
+    "format": "prettier --write src index.html",
+    "build:pages": "node build-pages.js"
   },
   "keywords": [],
   "type": "module",

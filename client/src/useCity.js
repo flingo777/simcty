@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000";
+export const demo = import.meta.env.VITE_PAGES_DEMO === true;
 async function request(path, options) {
+  if (demo) return (await import("./demo.js")).demoRequest(path, options);
   const res = await fetch(API + "/api/" + path, {
     signal: AbortSignal.timeout(6000),
     ...options,

@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/instrument-sans";
 import "./style.css";
-import { useCity } from "./useCity";
+import { useCity, demo } from "./useCity";
 
 const metrics = [
   ["happiness", "Happiness", Smile, "#a58aff"],
@@ -179,7 +179,7 @@ function District({ d, open, now, controls, detail = false }) {
         disabled={detail}
         aria-label={"Inspect " + d.name}
       >
-        <img src={"/" + d.id + ".png"} alt="" />
+        <img src={import.meta.env.BASE_URL + d.id + ".png"} alt="" />
         <strong>{d.name}</strong>
         {!detail && <Maximize2 size={15} />}
       </button>
@@ -322,11 +322,17 @@ function App() {
     <>
       <header>
         <div className="wrap">
-          <img width="34" src="/city.svg" alt="" />
+          <img width="34" src={import.meta.env.BASE_URL + "city.svg"} alt="" />
           <h1>The Living City</h1>
           <span className={"live " + (offline ? "bad" : "")}>
             <i />
-            {offline ? "Offline" : city ? "Live" : "Connecting"}
+            {offline
+              ? "Offline"
+              : city
+                ? demo
+                  ? "Demo"
+                  : "Live"
+                : "Connecting"}
           </span>
           <span className="clock">
             <Clock3 size={16} />

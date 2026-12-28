@@ -61,7 +61,7 @@ export function useCity() {
   }, [notice]);
   async function act(id, action) {
     if (busy) return;
-    setBusy(true);
+    setBusy({ id, action });
     notify(null);
     try {
       const { message } = await request("districts/" + id + "/action", {

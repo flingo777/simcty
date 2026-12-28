@@ -12,6 +12,7 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/doto": "^6.0.0",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

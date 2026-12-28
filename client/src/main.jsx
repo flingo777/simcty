@@ -1,48 +1,46 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Smile,
-  CarFront,
-  Zap,
-  Wind,
-  Power,
-  Trees,
-  BusFront,
-  ChevronDown,
-  Clock3,
+  Menu,
   Bell,
-  RefreshCw,
-  TriangleAlert,
-  CircleCheck,
   Activity,
-  X,
   ArrowUpRight,
-  Map,
-  LayoutGrid,
-  WifiOff,
-  SlidersHorizontal,
+  CalendarDays,
+  ChevronDown,
+  CircleCheck,
   History,
-  Maximize2,
-  MousePointerClick,
+  LayoutGrid,
+  Map,
+  RefreshCw,
+  SlidersHorizontal,
+  TriangleAlert,
+  WifiOff,
+  X,
+  ChevronRight,
+  BusFront,
+  Trees,
+  Power,
 } from "lucide-react";
 import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/doto/full.css";
 import "./style.css";
 import { useCity, hosted } from "./useCity";
-
-const metrics = [
-  ["happiness", "Happiness", Smile, "#a58aff"],
-  ["avgTraffic", "Avg. traffic", CarFront, "#5daaff", "traffic"],
-  ["avgPower", "Avg. power", Zap, "#ffbe5c", "power"],
-  ["avgPollution", "Avg. pollution", Wind, "#46d9bb", "pollution"],
-];
+import {
+  CityMap,
+  District,
+  metrics,
+  jam,
+  eventName,
+  elapsed,
+} from "./District";
+import { Line } from "./Chart";
 const time = (t) => new Date(t).toTimeString().slice(0, 8);
-const level = (n) => (n < 40 ? "low" : n < 70 ? "medium" : "high");
-const jam = (d) => d.activeEvent?.type === "TRAFFIC_JAM";
-const eventName = (d) => (jam(d) ? "Traffic jam" : "Power outage");
-function elapsed(d, now) {
-  const sec = Math.max(0, Math.floor((now - d.activeEvent.startedAt) / 1000));
-  return (sec >= 60 ? Math.floor(sec / 60) + "m " : "") + (sec % 60) + "s";
-}
+const date = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
 function Select({ label, values, value, onChange, icon: Icon }) {
   return (
     <label className="select">
@@ -63,164 +61,171 @@ function Select({ label, values, value, onChange, icon: Icon }) {
     </label>
   );
 }
-function Line({ history, field, mini = false }) {
-  const [hover, setHover] = useState(null);
-  const values = history.map((h) => h[field]);
-  if (!values.length) return null;
-  const min = Math.min(...values),
-    max = Math.max(...values);
-  const step = Math.max(5, Math.ceil((max - min + 2) / 20) * 5);
-  const lo = mini
-    ? min - 1
-    : Math.max(
-        0,
-        Math.min(
-          100 - step * 4,
-          Math.round((min + max) / 2 / 5) * 5 - 2 * step,
-        ),
-      );
-  const hi = mini ? max + 1 : lo + 4 * step;
-  const points = values.map((n, i) => [
-    values.length === 1 ? 100 : (100 * i) / (values.length - 1),
-    (100 * (hi - n)) / (hi - lo),
-  ]);
-  const id = field + (mini ? "Mini" : "Full");
-  const index =
-    hover === null
-      ? values.length - 1
-      : Math.round(hover * (values.length - 1));
-  const [x, y] = points[index];
-  return (
-    <div
-      className={mini ? "mini" : "graph"}
-      aria-hidden={mini}
-      role={mini ? undefined : "img"}
-      aria-label={
-        mini
-          ? undefined
-          : `Happiness ranged from ${min} to ${max} over ${values.length} readings`
-      }
-    >
-      {!mini &&
-        [0, 1, 2, 3, 4].map((i) => (
-          <div className="axis" key={i} style={{ top: i * 25 + "%" }}>
-            <span>{hi - step * i}</span>
-          </div>
-        ))}
-      <svg
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        onPointerMove={(e) => {
-          if (!mini) {
-            const r = e.currentTarget.getBoundingClientRect();
-            setHover(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
-          }
-        }}
-        onPointerLeave={() => setHover(null)}
+function Header({ now, offline, city, modal, show, alerts, openAnalytics }) {
+  const menu = useRef();
+  const toggle = useRef();
+  const links = (
+    <>
+      <a href="#overview" aria-current={!modal ? "page" : undefined}>
+        Overview
+      </a>
+      <button
+        onClick={openAnalytics}
+        aria-current={modal === "analytics" ? "page" : undefined}
       >
-        <defs>
-          <linearGradient id={id} x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".32" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <polygon
-          points={"0,100 " + points.join(" ") + " 100,100"}
-          fill={"url(#" + id + ")"}
-        />
-        <polyline
-          points={points.join(" ")}
-          fill="none"
-          stroke="currentColor"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      {(!mini || values.length === 1) && (
-        <i style={{ left: x + "%", top: y + "%" }} />
-      )}
-      {!mini && (
-        <>
-          {hover !== null && (
-            <div
-              className="tip"
-              style={{ left: Math.min(80, Math.max(20, x)) + "%" }}
-            >
-              {time(history[index].timestamp)} · {values[index]}
-            </div>
-          )}
-          <div className="times">
-            {[
-              ...new Set([0, Math.floor(values.length / 2), values.length - 1]),
-            ].map((i) => (
-              <span key={i}>{time(history[i].timestamp)}</span>
-            ))}
-          </div>
-        </>
-      )}
+        Analytics
+      </button>
+      <button
+        onClick={() => show("log")}
+        aria-current={modal === "log" ? "page" : undefined}
+      >
+        Event log
+      </button>
+    </>
+  );
+  return (
+    <header>
+      <div className="wrap">
+        <a href="#overview" className="brand">
+          <img src={import.meta.env.BASE_URL + "city.svg"} alt="" />
+          The Living City
+        </a>
+        <nav aria-label="Dashboard">{links}</nav>
+        <div className="utilities">
+          <span
+            title={city && !offline ? "Updates every 2 seconds" : undefined}
+            className={"live " + (offline ? "bad" : city ? "" : "waiting")}
+          >
+            <i />
+            {offline ? "Offline" : city ? "Live" : "Connecting"}
+          </span>
+          <time className="clock">{time(now)}</time>
+          <button
+            className="icon"
+            aria-label="Active alerts"
+            onClick={() => show("alerts")}
+          >
+            <Bell size={19} />
+            {!!alerts.length && <i />}
+          </button>
+          <button
+            ref={toggle}
+            className="menu"
+            popoverTarget="nav-menu"
+            aria-label="Open navigation"
+          >
+            <Menu size={21} />
+          </button>
+          <nav
+            aria-label="Mobile dashboard"
+            id="nav-menu"
+            ref={menu}
+            popover="auto"
+            onClick={() => {
+              menu.current.hidePopover();
+              toggle.current.focus();
+            }}
+          >
+            {links}
+          </nav>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Summary({ history, city, inspect }) {
+  return (
+    <div className="stats panel">
+      {metrics.map(({ key, label, Icon }) => (
+        <button
+          className="stat"
+          data-wide={city.summary[key] === 100}
+          key={key}
+          onClick={() => inspect(key)}
+          title={"View " + label.toLowerCase() + " history"}
+        >
+          <span className="stat-label">
+            <Icon size={18} />
+            {label}
+          </span>
+          <span className="amount">
+            <b>{city.summary[key]}</b>
+            {key === "happiness" ? <small>/ 100</small> : <small>%</small>}
+          </span>
+          <Line field={key} history={history.slice(-40)} mini />
+        </button>
+      ))}
     </div>
   );
 }
-function District({ d, open, now, controls, detail = false }) {
-  const { act, busy, notice } = controls;
+
+function Analytics({
+  history,
+  field,
+  changeField,
+  period,
+  range,
+  expanded = false,
+  open,
+}) {
+  const { key, label, Icon } = metrics.find((metric) => metric.key === field);
+  const readings = history.slice(-Number(period));
+  const samples = readings.map((item) => item[key]);
+  const stats = {
+    Latest: samples.at(-1),
+    Low: Math.min(...samples),
+    High: Math.max(...samples),
+  };
+
   return (
-    <article
-      className={
-        "panel district " +
-        (!d.powerOn ? "off " : "") +
-        (notice?.id === d.id ? "flash " : "") +
-        (d.activeEvent ? "incident" : "")
-      }
-      onClick={detail ? undefined : open}
-    >
-      <button
-        className="scene"
-        disabled={detail}
-        aria-label={"Inspect " + d.name}
-      >
-        <img src={import.meta.env.BASE_URL + d.id + ".png"} alt="" />
-        <strong>{d.name}</strong>
-        {!detail && <Maximize2 size={15} />}
-      </button>
-      <div className="inner">
-        {(d.activeEvent || !d.powerOn) && (
-          <div className="warning">
-            <TriangleAlert size={15} />
-            {d.activeEvent
-              ? eventName(d) + " · " + elapsed(d, now)
-              : "Power off"}
-            {!d.powerOn && jam(d) && " · Power off"}
-          </div>
+    <section className="trend">
+      <div className="row">
+        {expanded ? (
+          <Select
+            label="Metric"
+            values={Object.fromEntries(metrics.map((m) => [m.key, m.label]))}
+            icon={Icon}
+            value={key}
+            onChange={changeField}
+          />
+        ) : (
+          <h3>
+            <Activity size={20} />
+            Happiness trend
+          </h3>
         )}
-        {metrics.slice(1).map(([key, label, Icon, , field]) => (
-          <div key={key} className={"reading " + level(d[field])}>
-            <Icon size={16} />
-            <span>{label.slice(5)}</span>
-            <div className="track">
-              <div style={{ width: d[field] + "%" }} />
-            </div>
-            <b title={level(d[field])}>{d[field]}%</b>
-          </div>
-        ))}
-        <div className="actions" onClick={(e) => e.stopPropagation()}>
-          {[
-            [BusFront, "Add bus", "add_bus"],
-            [Trees, "Plant trees", "plant_trees"],
-            [Power, d.powerOn ? "Power off" : "Power on", "toggle_power"],
-          ].map(([Icon, label, action]) => (
-            <button
-              disabled={busy}
-              key={action}
-              onClick={() => act(d.id, action)}
-            >
-              <Icon size={15} />
-              {label}
-            </button>
+        <Select
+          label="History range"
+          values={{ 30: "30 sec", 60: "1 min", 100: "100 sec" }}
+          value={period}
+          onChange={range}
+        />
+        {!expanded && (
+          <button
+            className="plain"
+            onClick={open}
+            aria-label="Expand analytics"
+          >
+            <ArrowUpRight size={19} />
+          </button>
+        )}
+      </div>
+      {expanded && !!readings.length && (
+        <div className="range">
+          {Object.entries(stats).map(([name, value]) => (
+            <span key={name}>
+              {name}{" "}
+              <b>
+                {value}
+                {key !== "happiness" && "%"}
+              </b>
+            </span>
           ))}
         </div>
-      </div>
-    </article>
+      )}
+      <Line history={readings} field={key} label={label} />
+    </section>
   );
 }
 function Log({ events }) {
@@ -229,26 +234,28 @@ function Log({ events }) {
       {events.length ? (
         events.map((e) => {
           const Icon =
-            {
-              ACTION: MousePointerClick,
-              RESOLVED: CircleCheck,
-              EVENT: TriangleAlert,
-            }[e.type] || Activity;
+            e.type === "RESOLVED"
+              ? CircleCheck
+              : e.type === "EVENT"
+                ? TriangleAlert
+                : e.message.startsWith("Bus")
+                  ? BusFront
+                  : e.message.startsWith("Trees")
+                    ? Trees
+                    : Power;
           return (
-            <div key={e.id} className={"entry " + e.type}>
+            <div key={e.id + "-" + e.timestamp} className={"entry " + e.type}>
               <span title={e.type}>
-                <Icon size={16} />
+                <Icon size={16} aria-label={e.type} />
               </span>
-              <div>
-                {e.message}
-                <small>{time(e.timestamp)}</small>
-              </div>
+              <div>{e.message}</div>
+              <time>{time(e.timestamp)}</time>
             </div>
           );
         })
       ) : (
         <div className="empty">
-          <History />
+          <History size={24} />
           No events yet
         </div>
       )}
@@ -257,10 +264,14 @@ function Log({ events }) {
 }
 function Modal({ close, title, children }) {
   const ref = useRef();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
+    const opener = document.activeElement;
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      opener?.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -312,6 +323,11 @@ function App() {
       {notice.message}
     </div>
   );
+  const [field, changeField] = useState("happiness");
+  const inspect = (key = "happiness") => {
+    changeField(key);
+    show("analytics");
+  };
   const banner = offline && (
     <div className="banner" role="alert">
       <WifiOff size={18} />
@@ -319,94 +335,54 @@ function App() {
     </div>
   );
   return (
-    <>
-      <header>
-        <div className="wrap">
-          <img width="34" src={import.meta.env.BASE_URL + "city.svg"} alt="" />
-          <h1>The Living City</h1>
-          <span className={"live " + (offline ? "bad" : "")}>
-            <i />
-            {offline ? "Offline" : city ? "Live" : "Connecting"}
-          </span>
-          <span className="clock">
-            <Clock3 size={16} />
-            {time(now)}
-          </span>
-          <button
-            className="icon"
-            aria-label="Active alerts"
-            onClick={() => show("alerts")}
-          >
-            <Bell size={19} />
-            {!!alerts.length && <i />}
-          </button>
-        </div>
-      </header>
+    <div id="overview">
+      <Header
+        {...{ now, offline, city, modal, show, alerts }}
+        openAnalytics={() => inspect()}
+      />
       <main className="wrap">
+        <section className="hero">
+          <h1>City overview</h1>
+          <div className="meta">
+            <span>
+              <CalendarDays size={16} />
+              {date.format(now)}
+            </span>
+          </div>
+        </section>
         {banner}
         {!city ? (
-          <div className="empty" role="status">
+          <div className="panel loading" role="status">
             <RefreshCw className="spin" />
-            Loading city…
-            {hosted && (
-              <small>
-                The server can take about a minute to wake up after inactivity.
-              </small>
-            )}
+            <div>
+              Loading city…
+              {hosted && (
+                <small>
+                  The server can take about a minute to wake up after
+                  inactivity.
+                </small>
+              )}
+            </div>
           </div>
         ) : (
           <>
-            <div className="row overview">
-              <h2>City overview</h2>
-              <small>
-                <RefreshCw size={14} />
-                Updates every 2s
-              </small>
-            </div>
-            <div className="stats">
-              {metrics.map(([field, label, Icon, color]) => (
-                <section
-                  className="panel stat"
-                  key={field}
-                  style={{ "--accent": color }}
-                >
-                  <div>
-                    <Icon size={19} />
-                    {label}
-                  </div>
-                  <strong>
-                    {city.summary[field]}
-                    {field === "happiness" ? <small> / 100</small> : "%"}
-                  </strong>
-                  <Line history={history.slice(-40)} field={field} mini />
-                </section>
-              ))}
-            </div>
-            <div role="alert">
-              {alerts.map((d) => (
-                <button className="alert" key={d.id} onClick={() => show(d.id)}>
-                  <TriangleAlert size={17} />
-                  {eventName(d)} in {d.name} · {elapsed(d, now)}
-                  <ArrowUpRight size={16} />
-                </button>
-              ))}
-            </div>
-            <div className="workspace">
-              <section>
-                <div className="row heading">
-                  <h2>Districts</h2>
-                  <div className="views">
-                    {[LayoutGrid, Map].map((Icon, i) => (
-                      <button
-                        key={i}
-                        aria-label={i ? "Map view" : "Grid view"}
-                        aria-pressed={map === Boolean(i)}
-                        onClick={() => setMap(Boolean(i))}
-                      >
-                        <Icon size={16} />
-                      </button>
-                    ))}
-                  </div>
+            <Summary {...{ city, history, inspect }} />
+            <section className="districts">
+              <div className="row heading">
+                <h2>Districts</h2>
+                <div className="alert-summary" role="alert">
+                  {alerts.length > 0 && (
+                    <button
+                      className="alert-count"
+                      onClick={() => show("alerts")}
+                    >
+                      <TriangleAlert size={14} />
+                      {alerts.length} active{" "}
+                      {alerts.length === 1 ? "alert" : "alerts"}
+                    </button>
+                  )}
+                </div>
+                <div className="tools">
                   <Select
                     label="Filter districts"
                     icon={SlidersHorizontal}
@@ -418,98 +394,65 @@ function App() {
                     value={filter}
                     onChange={change}
                   />
+                  <div className="views">
+                    {[LayoutGrid, Map].map((Icon, i) => (
+                      <button
+                        key={i}
+                        aria-label={i ? "Map view" : "Grid view"}
+                        aria-pressed={map === Boolean(i)}
+                        onClick={() => setMap(Boolean(i))}
+                      >
+                        <Icon size={17} />
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                {map && visible.length > 0 ? (
-                  <div className="map panel">
-                    {districts.map((d) => (
-                      <React.Fragment key={d.id}>
-                        {(!d.powerOn || !visible.includes(d)) && (
-                          <div className={"shade " + d.id} />
-                        )}
-                        {visible.includes(d) && (
-                          <button className={d.id} onClick={() => show(d.id)}>
-                            {d.name}
-                            {d.activeEvent && (
-                              <span className="mapalert">
-                                {eventName(d)} · {elapsed(d, now)}
-                              </span>
-                            )}
-                            {!d.powerOn && !d.activeEvent && (
-                              <span className="mapalert">Power off</span>
-                            )}
-                            <span className="mapvalues">
-                              {metrics
-                                .slice(1)
-                                .map(([key, label, Icon, , field]) => (
-                                  <span
-                                    title={field}
-                                    key={key}
-                                    className={level(d[field])}
-                                  >
-                                    <Icon size={13} />
-                                    {d[field]}
-                                  </span>
-                                ))}
-                            </span>
-                          </button>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid">
-                    {visible.map((d) => (
-                      <District
-                        key={d.id}
-                        d={d}
-                        controls={model}
-                        now={now}
-                        open={() => show(d.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-                {!visible.length && (
-                  <div className="empty">
-                    No matching districts
-                    <button onClick={() => change("all")}>
-                      Show all districts
-                    </button>
-                  </div>
-                )}
-              </section>
-              <aside>
-                <section className="panel trend">
-                  <div className="row">
-                    <h3>
-                      <Activity />
-                      Happiness trend
-                    </h3>
-                    <Select
-                      label="History range"
-                      values={{ 30: "30 sec", 60: "1 min", 100: "100 sec" }}
-                      value={period}
-                      onChange={range}
+              </div>
+              {!visible.length ? (
+                <div className="empty panel">
+                  No matching districts
+                  <button onClick={() => change("all")}>
+                    Show all districts
+                  </button>
+                </div>
+              ) : map ? (
+                <CityMap {...{ districts, visible, now, show, notice }} />
+              ) : (
+                <div className="grid">
+                  {visible.map((d) => (
+                    <District
+                      key={d.id}
+                      d={d}
+                      controls={model}
+                      now={now}
+                      open={() => show(d.id)}
                     />
-                  </div>
-                  <Line
-                    field="happiness"
-                    history={history.slice(-Number(period))}
-                  />
-                </section>
-                <section className="panel log">
-                  <div className="row">
-                    <h3>
-                      <History />
-                      Event log
-                    </h3>
-                    <button className="link" onClick={() => show("log")}>
-                      View all <ArrowUpRight size={15} />
-                    </button>
-                  </div>
-                  <Log events={events} />
-                </section>
-              </aside>
+                  ))}
+                </div>
+              )}
+            </section>
+            <div className="reports">
+              <div className="panel">
+                <Analytics
+                  history={history}
+                  field="happiness"
+                  period={period}
+                  range={range}
+                  open={() => inspect()}
+                />
+              </div>
+              <section className="panel log">
+                <div className="row">
+                  <h3>
+                    <History size={19} />
+                    Event log
+                  </h3>
+                  <button className="plain" onClick={() => show("log")}>
+                    View all <ArrowUpRight size={16} />
+                  </button>
+                </div>
+                <Log events={events} />
+              </section>
             </div>
           </>
         )}
@@ -521,7 +464,9 @@ function App() {
               ? "District details"
               : modal === "alerts"
                 ? "Active alerts"
-                : "Event log"
+                : modal === "analytics"
+                  ? "City analytics"
+                  : "Event log"
           }
           close={() => show("")}
         >
@@ -545,13 +490,25 @@ function App() {
             alerts.length ? (
               alerts.map((d) => (
                 <button key={d.id} className="alert" onClick={() => show(d.id)}>
-                  {eventName(d)} in {d.name} · {elapsed(d, now)}
-                  <ArrowUpRight />
+                  <TriangleAlert size={18} />
+                  <span>
+                    {eventName(d)} in {d.name}
+                  </span>
+                  <time>{elapsed(d, now)}</time>
+                  <ChevronRight size={16} />
                 </button>
               ))
             ) : (
-              <div className="empty">No active alerts</div>
+              <div className="empty">
+                <CircleCheck size={24} />
+                No active alerts
+              </div>
             )
+          ) : modal === "analytics" ? (
+            <Analytics
+              expanded
+              {...{ field, changeField, history, period, range }}
+            />
           ) : (
             <>
               <Select
@@ -573,7 +530,7 @@ function App() {
       ) : (
         toast
       )}
-    </>
+    </div>
   );
 }
 createRoot(document.getElementById("root")).render(<App />);

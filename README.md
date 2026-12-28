@@ -2,7 +2,7 @@
 
 A midnight dashboard for the [Living City starter](https://github.com/CodeChefVIT/living-city-starter). Monitor four districts, respond to incidents, and see how citywide happiness changes. The original server runs the simulation. The React client reads its state and sends management actions.
 
-![City overview with illustrated districts, happiness history and event log](docs/dashboard.png)
+![City overview with district controls, happiness history and event log](docs/dashboard.png)
 
 ## Live dashboard
 
@@ -40,7 +40,7 @@ For a production build, run `npm run build` in `client`. Run `npm run preview` t
 
 ## Using the dashboard
 
-- **City overview** polls every two seconds. The three averages and happiness come directly from the server. The chart displays up to 30, 60 or 100 one-second history samples. Hover or touch the line to inspect a reading.
+- **City overview** polls every two seconds. The three averages and happiness come directly from the server. Select any summary number to see its history, latest reading and range. The chart displays up to 30, 60 or 100 one-second history samples. Hover or touch the line to inspect a reading.
 - **Districts** show traffic, power and pollution. Green means 0–39, yellow means 40–69 and red means 70–100. Districts without power have darkened artwork and a power warning.
 - **Grid and map** share the same filters. Select a card or map label to open live details, actions and recent activity. Press Escape to return.
 - **Actions** lock while a submission is pending. The dashboard displays the server response and highlights the district on success.
@@ -54,7 +54,7 @@ For a production build, run `npm run build` in `client`. Run `npm run preview` t
 
 ## More screenshots
 
-![Interactive isometric district map](docs/map.png)
+![Interactive street map with live district readings](docs/map.png)
 
 ![Active incident and elapsed time](docs/alerts.png)
 
@@ -73,4 +73,4 @@ For a production build, run `npm run build` in `client`. Run `npm run preview` t
 
 ## Implementation
 
-React, Vite, CSS and inline SVG charts. Instrument Sans is bundled through Fontsource. Icons are from Lucide. The district scenes and isometric map are original procedural pixel art. See [AI_USE.md](AI_USE.md) for AI assistance.
+React, Vite, CSS and inline SVG charts. The interface uses Instrument Sans and Lucide icons. Numeric readings use a locally installed Nothing NDot font when available, with a bold rounded [Doto](https://github.com/oliverlalan/Doto) fallback bundled through Fontsource. The SVG street plan is schematic. District data comes from the API. Motion respects the system’s reduced motion preference. See [AI_USE.md](AI_USE.md) for AI assistance.

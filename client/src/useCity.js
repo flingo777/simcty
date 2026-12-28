@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000";
-export const demo = import.meta.env.VITE_PAGES_DEMO === true;
+export const hosted = import.meta.env.MODE === "pages";
 async function request(path, options) {
-  if (demo) return (await import("./demo.js")).demoRequest(path, options);
   const res = await fetch(API + "/api/" + path, {
     signal: AbortSignal.timeout(6000),
     ...options,
   });
+  if (!res.headers.get("content-type")?.includes("application/json")) {
+    throw new Error("Waiting for the city server");
+  }
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || res.statusText);
   return data;
@@ -17,6 +19,7 @@ export function useCity() {
     [busy, setBusy] = useState(false),
     [notice, notify] = useState(null);
   const current = useRef(null);
+  const firstLoad = useRef(true);
   const refresh = useCallback(async (force = false) => {
     if (current.current && !force) return;
     current.current?.abort();
@@ -24,7 +27,7 @@ export function useCity() {
     current.current = controller;
     const signal = AbortSignal.any([
       controller.signal,
-      AbortSignal.timeout(5500),
+      AbortSignal.timeout(hosted && firstLoad.current ? 75000 : 5500),
     ]);
     const results = await Promise.allSettled(
       ["city", "events", "city/history?limit=100"].map((path) =>
@@ -33,6 +36,7 @@ export function useCity() {
     );
     if (controller.signal.aborted) return;
     current.current = null;
+    if (results[0].status === "fulfilled") firstLoad.current = false;
     setData((old) => ({
       city: results[0].value ?? old.city,
       events: results[1].value?.reverse() ?? old.events,

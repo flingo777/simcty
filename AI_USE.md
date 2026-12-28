@@ -6,4 +6,4 @@ Codex used Chromium and Playwright to exercise the dashboard against the starter
 
 The server is unchanged. The dashboard uses the simulation API for its readings, history, event log and action results. No AI service is needed at runtime.
 
-For GitHub Pages, Codex added a separate static demo build that runs the starter simulation logic in the browser. The regular development and production builds still use the API.
+Codex initially created a browser-only preview for GitHub Pages. It then deployed the original server on Render and replaced the preview with a live dashboard that uses the shared API. Both hosted and local builds now rely on the server for the simulation.

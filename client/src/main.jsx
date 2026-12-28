@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/instrument-sans";
 import "./style.css";
-import { useCity, demo } from "./useCity";
+import { useCity, hosted } from "./useCity";
 
 const metrics = [
   ["happiness", "Happiness", Smile, "#a58aff"],
@@ -326,13 +326,7 @@ function App() {
           <h1>The Living City</h1>
           <span className={"live " + (offline ? "bad" : "")}>
             <i />
-            {offline
-              ? "Offline"
-              : city
-                ? demo
-                  ? "Demo"
-                  : "Live"
-                : "Connecting"}
+            {offline ? "Offline" : city ? "Live" : "Connecting"}
           </span>
           <span className="clock">
             <Clock3 size={16} />
@@ -354,6 +348,11 @@ function App() {
           <div className="empty" role="status">
             <RefreshCw className="spin" />
             Loading city…
+            {hosted && (
+              <small>
+                The server can take about a minute to wake up after inactivity.
+              </small>
+            )}
           </div>
         ) : (
           <>

@@ -7,7 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "prettier --write src index.html",
-    "build:pages": "node build-pages.js"
+    "build:pages": "vite build --mode pages --base /living-city/"
   },
   "keywords": [],
   "type": "module",

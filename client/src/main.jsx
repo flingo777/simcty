@@ -34,6 +34,7 @@ import {
   elapsed,
 } from "./District";
 import { Line } from "./Chart";
+import Space from "./Space";
 const time = (t) => new Date(t).toTimeString().slice(0, 8);
 const date = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -342,6 +343,7 @@ function App() {
       />
       <main className="wrap">
         <section className="hero">
+          <Space />
           <h1>City overview</h1>
           <div className="meta">
             <span>

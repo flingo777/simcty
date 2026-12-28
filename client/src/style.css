@@ -23,7 +23,7 @@
   --rim: inset 0 1px 1px #ffffff15, inset 0 -1px 1px #e9f1ff0a;
   --gap: clamp(14px, 1.3vw, 24px);
   --top: 76px;
-  --hero: clamp(132px, 10vw, 158px);
+  --hero: clamp(168px, 14vw, 230px);
   color-scheme: dark;
   color: var(--text);
   background: var(--bg);
@@ -283,6 +283,7 @@ nav [aria-current]::after {
   box-shadow: 0 0 0 2px #091323;
 }
 .hero {
+  position: relative;
   height: var(--hero);
   display: flex;
   flex-direction: column;
@@ -1163,7 +1164,7 @@ dialog .graph {
     --pad: 19px;
   }
   :root {
-    --hero: 126px;
+    --hero: 155px;
     --top: 68px;
   }
   .stat {
@@ -1718,5 +1719,39 @@ dialog .graph {
   }
   .flash {
     border-color: var(--green);
+  }
+}
+#overview {
+  isolation: isolate;
+  overflow: clip;
+}
+
+.space {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: max(100svh, 1050px);
+  pointer-events: none;
+}
+.motion {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  width: 32px;
+  height: 32px;
+  color: #dae6f3;
+  background: #0a0f19aa;
+}
+@media (max-width: 760px) {
+  .hero {
+    height: 150px;
+  }
+  .motion {
+    bottom: 6px;
+    width: 32px;
+    height: 32px;
   }
 }

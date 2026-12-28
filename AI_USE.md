@@ -1,6 +1,6 @@
 # AI use
 
-OpenAI Codex was used throughout this submission. It inspected the starter API, planned the interface, implemented the React client and CSS, and wrote the SVG charts and interactive street plan. It also wrote the README and this disclosure. During the redesign, Codex explored generated artwork and discarded it. The published design uses a solid midnight background, Lucide icons and live data visualizations.
+OpenAI Codex was used throughout this submission. It inspected the starter API, planned the interface, implemented the React client and CSS, and wrote the SVG charts and interactive street plan. It also wrote the README and this disclosure. During the redesign, Codex explored generated artwork and discarded it. Codex wrote the WebGL 2 shaders and React controls for the particle globe, orbital trails and star field. The animation runs locally over a solid midnight background.
 
 Codex used Chromium and Playwright to exercise the dashboard against the starter server, test responsive layouts, simulate a network interruption, and capture the screenshots. It adjusted the event log and alert layout after reviewing the screenshots and ran the production build.
 

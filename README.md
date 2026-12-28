@@ -40,6 +40,8 @@ For a production build, run `npm run build` in `client`. Run `npm run preview` t
 
 ## Using the dashboard
 
+The WebGL 2 background draws a rotating point-cloud globe, satellites and drifting stars using custom GLSL shaders. Move the pointer to shift the perspective. The pause button remembers your preference on this device. Motion starts paused when the system requests reduced motion. Without WebGL 2, the dashboard keeps its solid midnight background.
+
 - **City overview** polls every two seconds. The three averages and happiness come directly from the server. Select any summary number to see its history, latest reading and range. The chart displays up to 30, 60 or 100 one-second history samples. Hover or touch the line to inspect a reading.
 - **Districts** show traffic, power and pollution. Green means 0–39, yellow means 40–69 and red means 70–100. Districts without power have darkened artwork and a power warning.
 - **Grid and map** share the same filters. Select a card or map label to open live details, actions and recent activity. Press Escape to return.

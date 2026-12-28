@@ -88,8 +88,25 @@ function Header({ now, offline, city, modal, show, alerts, openAnalytics }) {
     <header>
       <div className="wrap">
         <a href="#overview" className="brand">
-          <img src={import.meta.env.BASE_URL + "city.svg"} alt="" />
-          The Living City
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            {[3, 5, 4, 7, 5, 6, 3].map((rows, column) => (
+              <g
+                key={column}
+                style={{ animationDelay: `${column * 0.21 - 2}s` }}
+              >
+                {Array.from({ length: rows }, (_, row) => (
+                  <circle
+                    key={row}
+                    cx={2 + column * 6}
+                    cy={32 - row * 5}
+                    r="2"
+                    fill="currentColor"
+                  />
+                ))}
+              </g>
+            ))}
+          </svg>
+          simcty
         </a>
         <nav aria-label="Dashboard">{links}</nav>
         <div className="utilities">

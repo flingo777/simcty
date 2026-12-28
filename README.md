@@ -1,4 +1,4 @@
-# The Living City
+# simcty
 
 A midnight dashboard for the [Living City starter](https://github.com/CodeChefVIT/living-city-starter). Monitor four districts, respond to incidents, and see how citywide happiness changes. The original server runs the simulation. The React client reads its state and sends management actions.
 
@@ -6,11 +6,11 @@ A midnight dashboard for the [Living City starter](https://github.com/CodeChefVI
 
 ## Live dashboard
 
-[Open The Living City](https://flingo.is-a.dev/living-city/) · [Inspect live API data](https://living-city-api.onrender.com/api/city)
+[Open simcty](https://flingo.is-a.dev/simcty/) · [Inspect live API data](https://living-city-api.onrender.com/api/city)
 
 GitHub Pages serves the frontend. Render runs the original Node server on a free web service in Singapore. **All visitors share one city.** Actions affect everyone, and restarting the server resets the in-memory simulation. After 15 minutes without traffic the server can sleep. Allow about a minute for the first request to wake it.
 
-To reproduce the Pages build, run `npm ci` and `npm run build:pages` in `client`. Vite reads the public API address from `client/.env.pages` and builds for the `/living-city/` path. The `gh-pages` branch serves the contents of `client/dist` with a `.nojekyll` file.
+To reproduce the Pages build, run `npm ci` and `npm run build:pages` in `client`. Vite reads the public API address from `client/.env.pages` and builds for the `/simcty/` path. The `gh-pages` branch serves the contents of `client/dist` with a `.nojekyll` file.
 
 The API uses the `server` directory on `main`, with `node --check index.js` for the build, `node index.js` for startup and `/api/city` for health checks. Both deployments are manual.
 
@@ -21,8 +21,8 @@ Use Node.js 22.12 or newer and npm. Clone the repository and open two terminals 
 Start the simulation in the first terminal.
 
 ```sh
-git clone https://github.com/flingo777/living-city.git
-cd living-city
+git clone https://github.com/flingo777/simcty.git
+cd simcty
 npm --prefix server start
 ```
 

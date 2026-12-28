@@ -182,7 +182,7 @@ header .wrap {
   white-space: nowrap;
   font-weight: 600;
 }
-.brand img {
+.brand svg {
   width: 34px;
   display: block;
 }
@@ -1388,7 +1388,7 @@ dialog .graph {
   .brand {
     font-size: 18px;
   }
-  .brand img {
+  .brand svg {
     width: 27px;
   }
   .utilities {
@@ -1920,5 +1920,23 @@ body:not(:has(.motion[data-playing="true"])) .hub::after {
 @media (max-height: 660px) {
   dialog .landmark {
     width: 200px;
+  }
+}
+
+.brand svg g {
+  animation: skyline 3.8s ease-in-out infinite paused;
+}
+body:has(.motion[data-playing="true"]) .brand svg g {
+  animation-play-state: running;
+}
+@keyframes skyline {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(4px);
+    color: var(--blue);
   }
 }

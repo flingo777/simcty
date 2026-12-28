@@ -7,3 +7,5 @@ Codex used Chromium and Playwright to exercise the dashboard against the starter
 The server is unchanged. The dashboard uses the simulation API for its readings, history, event log and action results. No AI service is needed at runtime.
 
 Codex initially created a browser-only preview for GitHub Pages. It then deployed the original server on Render and replaced the preview with a live dashboard that uses the shared API. Both hosted and local builds now rely on the server for the simulation.
+
+Codex renamed the frontend to simcty and animated the dot-matrix skyline logo with SVG and CSS.

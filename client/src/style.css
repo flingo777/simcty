@@ -972,8 +972,8 @@ dialog .graph {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  height: clamp(380px, 34vw, 570px);
-  background: #101319;
+  height: clamp(500px, 39vw, 610px);
+  background: #090f19;
 }
 .streets {
   position: absolute;
@@ -994,7 +994,7 @@ dialog .graph {
   background: #02060cd6;
   backdrop-filter: grayscale(1);
 }
-.zone button {
+.zone .map-label {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -1043,7 +1043,7 @@ dialog .graph {
     background-color: #ffffff08;
   }
   .grid .district:hover,
-  .zone button:hover {
+  .zone button:hover .map-label {
     border-color: #cce4ff69;
   }
   .district:hover .expand {
@@ -1226,7 +1226,7 @@ dialog .graph {
     font-size: 13px;
   }
   .map {
-    height: 410px;
+    height: 460px;
   }
 }
 @media (max-width: 900px) {
@@ -1365,9 +1365,9 @@ dialog .graph {
     --pad: 14px;
   }
   .map {
-    height: 360px;
+    height: 460px;
   }
-  .zone button {
+  .zone .map-label {
     padding: 12px;
   }
   .mapvalues {
@@ -1476,7 +1476,7 @@ dialog .graph {
     font-size: 13px;
   }
   .map {
-    height: 338px;
+    height: 460px;
   }
   .mapvalues {
     gap: 6px;
@@ -1488,7 +1488,7 @@ dialog .graph {
   .zone strong {
     font-size: 16px;
   }
-  .zone button {
+  .zone .map-label {
     padding: 10px 8px;
     gap: 7px;
   }
@@ -1608,7 +1608,7 @@ dialog .graph {
   .zone .warning svg {
     display: none;
   }
-  .zone button {
+  .zone .map-label {
     padding-inline: 5px;
   }
   .trend h3 svg {
@@ -1753,5 +1753,172 @@ dialog .graph {
     bottom: 6px;
     width: 32px;
     height: 32px;
+  }
+}
+
+/* The same illuminated models appear in grid, inspector and map. */
+.landmark {
+  overflow: clip;
+  display: block;
+  position: relative;
+  grid-column: 1/-1;
+  width: min(100%, 310px);
+  margin: 5px auto 0;
+  aspect-ratio: 300/112;
+  background: radial-gradient(
+    ellipse closest-side at 50% 65%,
+    #6aa6ff24,
+    transparent
+  );
+  pointer-events: none;
+  transition: filter 0.35s;
+}
+.landmark canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.orbit {
+  position: absolute;
+  inset: 54% 3% 7%;
+  border: 1px solid #a7caff40;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-6deg);
+}
+.orbit i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 5px 1px #9fcfff;
+  offset-path: border-box;
+  animation: revolve 11s linear infinite;
+}
+.commercial .orbit i {
+  animation-delay: -4s;
+}
+.industrial .orbit i {
+  animation-delay: -7s;
+}
+.green .orbit i {
+  animation-delay: -2s;
+}
+@keyframes revolve {
+  to {
+    offset-distance: 100%;
+  }
+}
+.off .landmark {
+  filter: grayscale(1);
+  opacity: 0.42;
+}
+.off .orbit i {
+  display: none;
+}
+.incident .orbit {
+  border-bottom-color: #ff9997;
+}
+.incident .map-label {
+  border-color: #ff99977a;
+}
+.grid .district:not(.off):hover .landmark,
+.zone:not(.off) button:hover .landmark {
+  filter: brightness(1.3);
+}
+dialog .landmark {
+  width: min(92%, 420px);
+}
+.zone button {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 290px);
+  border-radius: 22px;
+}
+.zone .landmark {
+  width: 90%;
+  margin: 0 0 -3px;
+}
+.zone .map-label {
+  background-color: #131f30db;
+  align-items: center;
+  gap: 6px;
+}
+.zone.off .map-label {
+  background: #090b10;
+}
+.hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #e5f6ff;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 14px 5px #85c4ff94;
+  z-index: 1;
+  pointer-events: none;
+}
+.hub::before,
+.hub::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border: 1px solid #afdaff91;
+  border-radius: 50%;
+}
+.hub::after {
+  inset: -24px;
+  border-style: dotted;
+  animation: ripple 3s ease-out infinite;
+}
+.signal {
+  animation: route 6s linear infinite;
+  filter: drop-shadow(0 0 3px #92ceff);
+}
+@keyframes route {
+  to {
+    stroke-dashoffset: -150;
+  }
+}
+@keyframes ripple {
+  from {
+    transform: scale(0.35);
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+.graph i::before,
+.mini i::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid #adceff99;
+  border-radius: 50%;
+  animation: ripple 3s ease-out infinite;
+}
+body:not(:has(.motion[data-playing="true"])) :is(.orbit i, .signal),
+body:not(:has(.motion[data-playing="true"])) :is(.graph i, .mini i)::before,
+body:not(:has(.motion[data-playing="true"])) .hub::after {
+  animation-play-state: paused;
+}
+@media (max-width: 600px) {
+  .zone .landmark {
+    width: 100%;
+  }
+  .zone .map-label {
+    padding-inline: 6px;
+  }
+  .hub::after {
+    inset: -16px;
+  }
+}
+@media (max-height: 660px) {
+  dialog .landmark {
+    width: 200px;
   }
 }

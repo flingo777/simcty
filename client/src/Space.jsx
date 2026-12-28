@@ -215,6 +215,7 @@ export default function Space() {
       {ready && (
         <button
           className="motion icon"
+          data-playing={!paused}
           onClick={toggle}
           title={label}
           aria-label={label}

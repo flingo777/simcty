@@ -45,6 +45,7 @@ The WebGL 2 background draws a rotating point-cloud globe, satellites and drifti
 - **City overview** polls every two seconds. The three averages and happiness come directly from the server. Select any summary number to see its history, latest reading and range. The chart displays up to 30, 60 or 100 one-second history samples. Hover or touch the line to inspect a reading.
 - **Districts** show traffic, power and pollution. Green means 0–39, yellow means 40–69 and red means 70–100. Districts without power have darkened artwork and a power warning.
 - **Grid and map** share the same filters. Select a card or map label to open live details, actions and recent activity. Press Escape to return.
+- **District landmarks** are drawn with Canvas 2D and dim when power goes out. The animated paths illustrate connections, not measured traffic. The globe’s pause button also stops the orbiting lights, map signals and chart pulses.
 - **Actions** lock while a submission is pending. The dashboard displays the server response and highlights the district on success.
 - **Alerts** show the elapsed time since each incident started. The bell opens the active list. The log displays the latest 50 entries newest first, with local timestamps and distinct icons for incidents, actions and resolutions. Select **View all** to filter by type.
 

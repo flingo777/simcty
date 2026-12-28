@@ -1,3 +1,4 @@
+import { Landmark } from "./Landmark";
 import React from "react";
 import {
   ArrowUpRight,
@@ -99,6 +100,7 @@ export function District({ d, now, open, controls, detail = false }) {
           <Warning d={d} now={now} />
           {jam(d) && !d.powerOn && <ZapOff aria-label="Power off" size={15} />}
         </span>
+        <Landmark id={d.id} />
       </Scene>
       <div className="readings">
         {metrics.slice(1).map(({ field, Icon }) => (
@@ -149,6 +151,7 @@ export function CityMap({ districts, visible, now, show, notice }) {
   return (
     <div className="map panel">
       <StreetPlan />
+      <span aria-hidden="true" className="hub" />
       {districts.map((d) => (
         <div
           key={d.id}
@@ -161,22 +164,27 @@ export function CityMap({ districts, visible, now, show, notice }) {
         >
           {visible.includes(d) && (
             <button
-              className={notice?.id === d.id ? "flash" : ""}
+              className={d.activeEvent ? "incident" : ""}
               onClick={() => show(d.id)}
             >
-              <strong>
-                {d.name}
-                <ArrowUpRight size={15} />
-              </strong>
-              <span className="mapvalues">
-                {metrics.slice(1).map(({ field, Icon }) => (
-                  <span title={field} key={field} className={level(d[field])}>
-                    <Icon size={14} aria-label={field} />
-                    {d[field]}
-                  </span>
-                ))}
+              <Landmark id={d.id} />
+              <span
+                className={"map-label" + (notice?.id === d.id ? " flash" : "")}
+              >
+                <strong>
+                  {d.name}
+                  <ArrowUpRight size={15} />
+                </strong>
+                <span className="mapvalues">
+                  {metrics.slice(1).map(({ field, Icon }) => (
+                    <span title={field} key={field} className={level(d[field])}>
+                      <Icon size={14} aria-label={field} />
+                      {d[field]}
+                    </span>
+                  ))}
+                </span>
+                <Warning d={d} now={now} />
               </span>
-              <Warning d={d} now={now} />
             </button>
           )}
         </div>
@@ -203,9 +211,15 @@ function StreetPlan() {
           patternTransform="rotate(-23)"
         >
           <path
+            d="M5 5h25 M5 9h15 M46 25h18 M46 29h22 M18 42h13 M7 46h24 M46 5h17"
+            stroke="#7591b7"
+            strokeWidth="1.6"
+            strokeDasharray="1.4 3"
+          />
+          <path
             d="M0 0H76V54H0Z M38 0V54 M0 18H76 M0 36H76"
             stroke="#788598"
-            strokeWidth="1.5"
+            strokeWidth=".85"
             fill="none"
           />
         </pattern>
@@ -217,9 +231,15 @@ function StreetPlan() {
           patternTransform="rotate(14)"
         >
           <path
+            d="M5 5h18 M5 9h18 M5 13h13 M36 23h18 M36 27h18 M66 45h18 M66 49h18 M36 55h11 M36 59h16"
+            stroke="#7591b7"
+            strokeWidth="1.6"
+            strokeDasharray="1.4 3"
+          />
+          <path
             d="M0 0H90V76H0Z M30 0V76 M60 0V76 M0 38H90"
             stroke="#788598"
-            strokeWidth="2"
+            strokeWidth=".85"
             fill="none"
           />
         </pattern>
@@ -232,19 +252,53 @@ function StreetPlan() {
           d="M-15 139 Q160 132 244 185 T474 202 Q574 180 705 217 T1020 144 M116 -20 L187 136 Q219 199 279 239 L498 436 M716 -8 L668 170 Q656 209 696 238 L953 440 M-12 390 L269 278 Q344 244 437 284 L571 330 M554 14 Q692 115 787 99 L1010 30 M2 60 L219 0"
         />
       </defs>
-      <g opacity=".32">
+      <g opacity=".24">
         <rect width="1000" height="420" fill="url(#blocks)" />
         <path d="M350 0H1000V420H640L510 204Z" fill="#11151a" />
         <path d="M350 0H1000V420H640L510 204Z" fill="url(#avenues)" />
         <path
           d="M704 420 Q709 365 778 343 T912 248 L1000 214V420Z"
-          fill="#345e50"
+          fill="#273f59"
         />
         <use href="#water" stroke="#486383" strokeWidth="44" fill="none" />
-        <use href="#water" stroke="#142c4f" strokeWidth="38" fill="none" />
+        <use href="#water" stroke="#234873" strokeWidth="38" fill="none" />
         <use href="#road" stroke="#030609" strokeWidth="10" fill="none" />
-        <use href="#road" stroke="#c0c9d5" strokeWidth="3" fill="none" />
+        <use href="#road" stroke="#8cacd4" strokeWidth="1.5" fill="none" />
+        <use
+          href="#road"
+          stroke="#d6ebff"
+          strokeWidth="3"
+          strokeDasharray="1 8"
+          fill="none"
+        />
+        <use
+          href="#water"
+          stroke="#99cbff"
+          strokeWidth="1.5"
+          strokeDasharray="1 4"
+          fill="none"
+        />
       </g>
+      {[
+        "M250 94 C410 94 382 210 500 210 S590 94 750 94",
+        "M250 306 C410 306 382 210 500 210 S590 306 750 306",
+      ].map((route, i) => (
+        <g key={route} fill="none" stroke="#b6dfff" strokeLinecap="round">
+          <path
+            d={route}
+            strokeDasharray="1 5"
+            opacity=".7"
+            strokeWidth="1.8"
+          />
+          <path
+            className="signal"
+            d={route}
+            strokeDasharray="3 147"
+            strokeWidth="3"
+            style={{ animationDirection: i ? "reverse" : "normal" }}
+          />
+        </g>
+      ))}
     </svg>
   );
 }
